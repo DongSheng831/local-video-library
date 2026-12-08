@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="保存在本机的私人视频库"><title>映库 · 本地视频库</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/mobile.css"><script type="module" src="/app.js"></script></head>
+<body>
+<a class="skip-link" href="#main">跳到视频库</a>
+<div class="workspace">
+  <header class="topbar cinema-nav" aria-label="视频库导航">
+    <a class="brand" href="/"><span class="brand-mark" data-icon="play"></span><span class="brand-text">映库<small>YINGKU</small></span></a>
+    <div class="cinema-nav-links">
+      <nav id="primary-nav" class="primary-nav" aria-label="主视图">
+        <button class="nav-item active" type="button" data-view="all" title="查看全部视频">全部<span id="all-count" class="nav-count">0</span></button>
+        <button class="nav-item" type="button" data-view="favorites">收藏<span id="favorite-count" class="nav-count">0</span></button>
+        <button class="nav-item" type="button" data-view="recent">最近</button>
+      </nav>
+      <div class="nav-popover-wrap groups-popover-wrap">
+        <button id="groups-trigger" class="nav-item nav-dropdown-trigger" type="button" aria-expanded="false" aria-controls="groups-popover"><span id="groups-trigger-label">分组</span><span class="chevron-mark" data-icon="chevron"></span></button>
+        <div id="groups-popover" class="glass-popover groups-popover" hidden>
+          <div class="popover-head"><span>选择分组</span><button id="new-group" class="text-action" type="button" aria-label="创建分组"><span data-icon="plus"></span>新建分组</button></div>
+          <button id="groups-all-reset" class="nav-item popover-item active" type="button">全部影片</button>
+          <nav id="group-nav" class="group-nav" aria-label="分组列表"></nav>
+        </div>
+      </div>
+      <div class="nav-popover-wrap tools-popover-wrap">
+        <button id="tools-trigger" class="nav-item nav-dropdown-trigger" type="button" aria-expanded="false" aria-controls="tools-popover" title="整理工具与影片库信息"><span>工具</span><span id="tools-compress-dot" class="tools-compress-dot" hidden></span><span class="chevron-mark" data-icon="chevron"></span></button>
+        <div id="tools-popover" class="glass-popover tools-popover" hidden>
+          <div class="popover-head"><span>影片库工具</span></div>
+          <button id="triage-button" class="nav-item popover-item triage-entry" type="button"><span data-icon="zap"></span>极速分拣与聚类</button>
+          <button id="dedupe-button" class="nav-item popover-item dedupe-entry" type="button"><span data-icon="layers"></span>手动排除重复视频</button>
+          <button id="classification-button" class="nav-item popover-item classification-entry" type="button"><span data-icon="folder"></span>自动分类规则</button>
+          <button id="compress-button" class="nav-item popover-item compress-entry" type="button"><span data-icon="zap"></span><span id="compress-button-label">后台瘦身全库视频</span></button>
+          <div id="compress-status" class="compress-status" hidden></div>
+          <div class="popover-footer"><span class="local-label"><span data-icon="lock"></span>仅本机</span><span id="storage-info">0 个视频 · 0 B</span><button id="help-button" class="text-button" type="button">使用与备份</button></div>
+        </div>
+      </div>
+      <a class="nav-item nav-link-images" href="/images">图片</a>
+    </div>
+    <div class="cinema-nav-actions">
+      <label class="search-box"><span data-icon="search"></span><input id="search" type="search" maxlength="200" placeholder="搜索标题、标签、文件名" aria-label="搜索视频" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false"><button id="search-clear" class="search-clear" type="button" aria-label="清空搜索" title="清空搜索" hidden><span data-icon="close"></span></button><kbd>Ctrl K</kbd></label>
+      <div class="reel-controls" role="group" aria-label="刷视频入口">
+        <button id="reel-button" class="button reel-primary-btn" type="button" title="竖滑刷视频（快捷键 R）"><span data-icon="play"></span><span>刷视频</span></button>
+        <button id="reel-menu-trigger" class="button reel-more-btn" type="button" aria-label="更多刷视频选项" aria-expanded="false" aria-controls="reel-popover" title="横屏模式与刷视频范围"><span data-icon="chevron"></span></button>
+        <div id="reel-popover" class="glass-popover reel-popover" hidden>
+          <label class="reel-scope-picker"><span>刷视频范围</span><select id="reel-scope" aria-label="刷视频范围"><option value="current">当前列表</option><option value="all">全库</option><option value="group" disabled>当前分组（先选分组）</option><option value="search" disabled>搜索结果（先输入文字）</option><option value="favorites">收藏</option></select></label>
+          <button id="reel-landscape-button" class="button secondary reel-pop-action" type="button" title="刷横屏视频"><span data-icon="play"></span>刷横屏视频</button>
+        </div>
+      </div>
+      <button id="logout-button" class="button secondary nav-logout" type="button" title="退出这台设备的登录" hidden><span data-icon="logout"></span>退出</button>
+      <button id="upload-button" class="button primary upload-cta" type="button" title="上传视频（快捷键 U）"><span data-icon="plus"></span><span>上传</span></button>
+    </div>
+    <div class="mobile-top-actions">
+      <button id="mobile-search-toggle" class="mobile-icon-btn" type="button" aria-label="搜索视频" aria-expanded="false"><span data-icon="search"></span></button>
+      <button id="mobile-more-trigger" class="mobile-icon-btn" type="button" aria-label="更多功能与筛选" aria-expanded="false" aria-controls="mobile-more-sheet"><span data-icon="more"></span></button>
+    </div>
+    <button id="mobile-search-cancel" class="text-button mobile-search-cancel" type="button" hidden>取消</button>
+  </header>
+  <main id="main" tabindex="-1">
+    <div id="mobile-active-strip" class="mobile-active-strip" hidden>
+      <span id="mobile-active-label" class="mobile-active-label"></span>
+      <button id="mobile-active-clear" class="text-button mobile-active-clear" type="button">清除</button>
+    </div>
+    <section id="continue-hero" class="continue-hero" aria-label="全部视频巨幕" hidden>
+      <div class="hero-backdrop" aria-hidden="true">
+        <img id="hero-ambient-img" class="hero-ambient" alt="" decoding="async" fetchpriority="low" hidden>
+        <div id="hero-media-frame" class="hero-media-frame">
+          <img id="hero-bg-img" class="hero-bg-img" alt="" decoding="async" fetchpriority="high" hidden>
+          <video id="hero-preview-video" class="hero-preview-video" muted autoplay playsinline preload="auto" aria-hidden="true" hidden></video>
+          <div id="hero-preview-quad" class="hero-preview-quad" aria-hidden="true" hidden></div>
+        </div>
+        <div class="hero-scrim-y"></div>
+      </div>
+      <button id="hero-wing-prev" class="hero-wing hero-wing-prev" type="button" aria-label="上一条视频" hidden>
+        <img id="hero-wing-prev-img" class="hero-wing-img" alt="" decoding="async" fetchpriority="low" hidden>
+        <span class="hero-wing-meta"><small>上一条</small><strong id="hero-wing-prev-title"></strong></span>
+      </button>
+      <button id="hero-wing-next" class="hero-wing hero-wing-next" type="button" aria-label="下一条视频" hidden>
+        <img id="hero-wing-next-img" class="hero-wing-img" alt="" decoding="async" fetchpriority="low" hidden>
+        <span class="hero-wing-meta"><small>下一条</small><strong id="hero-wing-next-title"></strong></span>
+      </button>
+      <div id="hero-preview-badge" class="hero-preview-badge" aria-hidden="true"><span class="hero-preview-dot"></span><span id="hero-preview-text">静音预览中</span></div>
+      <div class="hero-stage-footer">
+        <div class="hero-content">
+          <div class="hero-eyebrow-row">
+            <p id="hero-eyebrow" class="hero-eyebrow">全部视频</p>
+            <span id="hero-orient-pill" class="hero-orient-pill">自动静音预览</span>
+          </div>
+          <h2 id="hero-title" class="hero-title"></h2>
+          <p id="hero-meta" class="hero-meta"></p>
+          <div id="hero-progress-wrap" class="hero-progress-track" hidden><div id="hero-progress-fill" class="hero-progress-fill"></div></div>
+          <div class="hero-actions">
+            <button id="hero-play" class="button primary hero-play-btn" type="button"><span data-icon="play"></span><span id="hero-play-label">立即播放</span></button>
+            <button id="hero-favorite" class="button secondary hero-fav-btn" type="button"><span data-icon="heart"></span><span id="hero-favorite-label">收藏</span></button>
+            <button id="hero-collapse" class="button secondary hero-collapse-btn" type="button"><span id="hero-collapse-label">收起头区 · 查看全部影片</span> <span id="hero-total-count">(0)</span> ↓</button>
+          </div>
+        </div>
+        <div id="hero-recent-wrap" class="hero-recent-wrap" hidden>
+          <div id="hero-recent-label" class="hero-recent-label">全部视频 · 滚轮 / 点按切换</div>
+          <div id="hero-recent-strip" class="hero-recent-strip" role="list"></div>
+        </div>
+      </div>
+    </section>
+    <div id="continue-hero-collapsed" class="continue-hero-collapsed" hidden>
+      <span id="hero-collapsed-info" class="hero-collapsed-info"></span>
+      <div class="hero-collapsed-actions">
+        <button id="hero-collapsed-play" class="text-button hero-collapsed-play" type="button">立即播放</button>
+        <button id="hero-expand" class="text-button hero-expand-btn" type="button">展开全部巨幕 ↓</button>
+      </div>
+    </div>
+    <div class="editorial-bar">
+      <div class="editorial-title-wrap">
+        <h1 id="page-title">全部视频</h1>
+        <p id="result-info" class="muted">0 个视频</p>
+        <button id="group-settings" class="button secondary ghost-pill hidden" type="button"><span data-icon="more"></span>管理分组</button>
+      </div>
+      <div class="editorial-controls view-controls">
+        <div id="orientation-filter" class="orientation-filter" role="group" aria-label="画面方向">
+          <button type="button" data-orientation="" aria-pressed="true">全部</button>
+          <button type="button" data-orientation="portrait" aria-pressed="false">竖屏</button>
+          <button type="button" data-orientation="landscape" aria-pressed="false">横屏</button>
+        </div>
+        <span class="editorial-sep" aria-hidden="true"></span>
+        <div class="nav-popover-wrap filter-popover-wrap">
+          <button id="filter-trigger" class="editorial-btn" type="button" aria-expanded="false" aria-controls="filter-popover"><span>标签</span><span id="filter-active-badge" class="filter-active-badge" hidden></span><span class="chevron-mark" data-icon="chevron"></span></button>
+          <div id="filter-popover" class="glass-popover filter-popover" hidden>
+            <div class="popover-section-label">按标签筛选</div>
+            <div id="tag-filter-list" class="tag-filter-list" role="group" aria-label="标签筛选"></div>
+            <p id="tag-filter-empty" class="muted filter-empty-note" hidden>暂无可用标签</p>
+            <button id="tag-filter-more" class="filter-more" type="button" hidden aria-expanded="false">展开标签</button>
+          </div>
+        </div>
+        <button id="filter-reset" class="text-button filter-reset" type="button" hidden>清除筛选</button>
+        <span class="editorial-sep" aria-hidden="true"></span>
+        <div id="video-density-controls" class="video-density-controls" role="group" aria-label="视频卡片大小" title="切换封面大小">
+          <button type="button" data-density="compact" aria-pressed="false">小</button>
+          <button type="button" data-density="comfortable" aria-pressed="true">中</button>
+          <button type="button" data-density="large" aria-pressed="false">大</button>
+        </div>
+        <label class="sort-label"><span class="sr-only">视频排序</span><select id="sort"><option value="newest">最近上传</option><option value="oldest">最早上传</option><option value="title">按标题</option><option value="duration">时长优先</option><option value="size">体积优先</option></select></label>
+        <button id="select-mode" class="editorial-btn select-trigger" type="button" title="批量选择视频（快捷键 S）"><span data-icon="check"></span>多选</button>
+      </div>
+    </div>
+    <div id="library-alert" class="library-alert hidden" role="alert"></div>
+    <section id="video-grid" class="video-grid" aria-label="视频列表"></section>
+    <section id="empty-state" class="empty-state hidden"><div class="empty-film" data-icon="film"></div><h2 id="empty-title">让你的影片库从这里开始</h2><p id="empty-description">拖入视频，或点击上传。所有文件都保存在这台电脑上。</p><button id="empty-upload" class="button primary" type="button"><span data-icon="upload"></span>上传第一个视频</button><p class="format-note">MP4 / WebM 等 · 能否播放取决于浏览器的编码支持</p></section>
+    <div id="pagination" class="pagination"></div>
+    <div id="selection-bar" class="selection-bar hidden"><span id="selection-count">已选择 0 个</span><span class="selection-hint muted">按住 Shift 可连选</span><button id="select-all" class="text-button" type="button">选择本页</button><select id="move-group" aria-label="移动至分组"></select><button id="move-selected" class="button primary" type="button">移动</button><button id="favorite-selected" class="button secondary" type="button">收藏</button><button id="unfavorite-selected" class="button secondary" type="button">取消收藏</button><button id="tag-selected" class="button secondary" type="button">打标签</button><button id="delete-selected" class="button danger" type="button">删除</button><button id="cancel-selection" class="text-button" type="button">退出</button></div>
+    <div id="drop-zone" class="drop-zone hidden"><span data-icon="upload"></span><h2>松开，加入映库</h2><p>上传到当前分组</p></div>
+  </main>
+  <footer class="library-footer"><span>文件属于你，影片留在本地。</span><span id="footer-count">映库 / LOCAL LIBRARY</span></footer>
+  <nav id="mobile-dock" class="mobile-dock" aria-label="移动端主导航">
+    <span class="mobile-dock-pill" aria-hidden="true"></span>
+    <button class="mobile-dock-item active" type="button" data-mobile-view="all" data-dock-index="0">视频</button>
+    <a class="mobile-dock-item" href="/images">图片</a>
+    <button class="mobile-dock-item" type="button" data-mobile-view="favorites" data-dock-index="2">收藏</button>
+    <button class="mobile-dock-item" type="button" data-mobile-view="recent" data-dock-index="3">最近</button>
+  </nav>
+  <button id="mobile-reel-fab" class="mobile-reel-fab" type="button" aria-label="竖滑刷视频"><span data-icon="play"></span><span>刷片</span></button>
+  <div id="mobile-more-sheet" class="mobile-more-sheet" hidden role="dialog" aria-modal="true" aria-label="更多功能与筛选">
+    <div class="mobile-sheet-panel">
+      <div class="mobile-sheet-handle" aria-hidden="true"></div>
+      <div class="mobile-sheet-row mobile-sheet-orient" role="group" aria-label="画面方向">
+        <button type="button" data-mobile-orientation="" aria-pressed="true">全部</button>
+        <button type="button" data-mobile-orientation="portrait" aria-pressed="false">竖屏</button>
+        <button type="button" data-mobile-orientation="landscape" aria-pressed="false">横屏</button>
+      </div>
+      <div class="mobile-sheet-grid">
+        <button id="mobile-sheet-groups" class="mobile-sheet-tile" type="button"><span>分组</span><small id="mobile-sheet-groups-val">全部</small></button>
+        <button id="mobile-sheet-tags" class="mobile-sheet-tile" type="button"><span>标签</span><small id="mobile-sheet-tags-val">全部</small></button>
+        <button id="mobile-sheet-triage" class="mobile-sheet-tile" type="button"><span>极速分拣</span><small>整理</small></button>
+        <button id="mobile-sheet-dedupe" class="mobile-sheet-tile" type="button"><span>内容排重</span><small>去重</small></button>
+        <button id="mobile-sheet-compress" class="mobile-sheet-tile" type="button"><span>后台瘦身</span><small id="mobile-sheet-compress-val">空闲</small></button>
+        <a class="mobile-sheet-tile" href="/images"><span>图片库</span><small>浏览</small></a>
+        <button id="mobile-sheet-upload" class="mobile-sheet-tile mobile-sheet-primary" type="button"><span>＋ 上传视频</span></button>
+      </div>
+      <div class="mobile-sheet-footer">
+        <label class="mobile-sheet-sort"><span class="sr-only">视频排序</span><select id="mobile-sort" aria-label="视频排序"><option value="newest">最近上传</option><option value="oldest">最早上传</option><option value="title">按标题</option><option value="duration">时长优先</option><option value="size">体积优先</option></select></label>
+        <button id="mobile-sheet-reel-landscape" class="mobile-sheet-mini" type="button">刷横屏</button>
+        <button id="mobile-sheet-select" class="mobile-sheet-mini" type="button">多选</button>
+        <button id="mobile-sheet-help" class="mobile-sheet-mini" type="button">帮助</button>
+        <button id="mobile-sheet-logout" class="mobile-sheet-mini" type="button" hidden>退出</button>
+      </div>
+    </div>
+  </div>
+</div>
+<input id="file-input" type="file" multiple class="hidden" aria-label="批量选择视频">
+<input id="folder-input" type="file" webkitdirectory directory multiple class="hidden" aria-label="选择文件夹上传">
+<dialog id="classification-dialog" class="dialog classification-dialog" closedby="any" aria-labelledby="classification-dialog-title">
+  <div class="dialog-header"><div><p class="eyebrow">整理整个影片库</p><h2 id="classification-dialog-title">规则自动分类</h2></div><button class="icon-button" type="button" data-close commandfor="classification-dialog" command="close" aria-label="关闭自动分类"><span data-icon="close"></span></button></div>
+  <p class="muted">纯本地规则匹配：支持文件名、标题、标签、容器内嵌元数据（ffprobe）以及横竖屏/时长/分辨率/体积/扩展名属性；支持或/且/正则与排除词。</p>
+  <div class="classification-toolbar"><button id="classify-add" class="button secondary" type="button">添加规则</button><button id="classify-create-group" class="text-button" type="button">创建新分组</button><label class="classify-conflict-label">多规则冲突<select id="classify-conflict"><option value="skip">冲突时跳过（默认）</option><option value="first">按规则顺序优先命中</option></select></label><span id="classify-dirty" class="muted"></span></div>
+  <div class="classification-meta-bar">
+    <span id="classify-meta-status" class="muted">内嵌元数据（ffprobe）未扫描；如不用元数据字段可直接保存或预览</span>
+    <div class="classification-meta-actions">
+      <button id="classify-meta-scan" type="button" class="button secondary">扫描内嵌元数据</button>
+      <button id="classify-meta-cancel" type="button" class="button secondary hidden">取消扫描</button>
+    </div>
+    <progress id="classify-meta-progress" class="classification-meta-progress hidden" max="100" value="0"></progress>
+  </div>
+  <div id="classify-rules" class="classification-rules"></div>
+  <label class="check-row classification-new"><input id="classify-new" type="checkbox">对以后新上传的未分组视频自动分类</label>
+  <p class="muted">上传时指定的分组优先。保存规则不会立即移动现有视频。</p>
+  <div class="classification-controls"><label class="field">现有视频分类范围<select id="classify-scope"><option value="ungrouped">仅未分组（推荐）</option><option value="all">全部视频（包含已有分组）</option></select></label><button id="classify-save" class="button secondary" type="button">保存规则</button><button id="classify-preview" class="button primary" type="button">预览分类结果</button></div>
+  <p id="classify-message" class="muted" role="status" aria-live="polite"></p>
+  <div id="classify-result" class="classification-result"></div>
+  <div class="classification-footer"><button id="classify-undo" class="button secondary" type="button" disabled>暂无可撤销的分类</button><button id="classify-apply" class="button primary" type="button" disabled>执行分类</button></div>
+  <p class="muted">覆盖整个所选范围，不受分页限制。仅保留最近一次分类的撤销记录，下一次执行会替换；撤销会跳过之后手动改组或删除的视频。</p>
+</dialog>
+<dialog id="triage-dialog" class="dialog triage-dialog" closedby="any" aria-label="极速分拣与相似视频聚类">
+  <div class="triage-topbar">
+    <div class="triage-tabs" role="tablist" aria-label="分拣模式">
+      <button id="triage-tab-rapid" class="triage-tab" type="button" role="tab" aria-selected="true">极速分拣</button>
+      <button id="triage-tab-clusters" class="triage-tab" type="button" role="tab" aria-selected="false">相似视频聚类</button>
+    </div>
+    <span id="triage-progress-badge" class="triage-progress-badge">待处理 0</span>
+    <div class="triage-top-actions">
+      <button id="triage-undo" class="button secondary" type="button" disabled title="撤销上一次分拣（Z）"><span data-icon="undo"></span>撤销</button>
+      <button class="icon-button" type="button" data-close commandfor="triage-dialog" command="close" aria-label="关闭极速分拣"><span data-icon="close"></span></button>
+    </div>
+  </div>
+  <section id="triage-panel-rapid" class="triage-panel" role="tabpanel" aria-labelledby="triage-tab-rapid">
+    <div class="triage-controls">
+      <label class="triage-control-field"><span>队列范围</span><select id="triage-scope"><option value="ungrouped">仅未分组</option><option value="current">当前列表</option><option value="all">全部视频</option></select></label>
+      <label class="triage-control-field"><span>排序</span><select id="triage-sort"><option value="newest">最近上传</option><option value="oldest">最早上传</option><option value="duration">时长优先</option><option value="size">体积优先</option><option value="similar">相似视频连排</option></select></label>
+      <div class="triage-mode-switch" role="group" aria-label="预览模式">
+        <button id="triage-mode-quad" type="button" aria-pressed="true">2×2 四格</button>
+        <button id="triage-mode-single" type="button" aria-pressed="false">单画面</button>
+      </div>
+      <button id="triage-mute" class="button secondary" type="button" aria-pressed="false" title="静音切换（M）">有声</button>
+      <button id="triage-quick-scan" class="button secondary" type="button" title="为当前范围视频生成本地视觉指纹">扫描相似指纹</button>
+    </div>
+    <div id="triage-rapid-body" class="triage-rapid-body">
+      <div class="triage-left">
+        <div id="triage-stage" class="triage-stage"></div>
+        <div id="triage-osd" class="triage-osd" aria-hidden="true"></div>
+        <div class="triage-video-bar">
+          <div class="triage-video-meta-wrap">
+            <h2 id="triage-title">准备中…</h2>
+            <div class="triage-meta-row">
+              <span id="triage-meta" class="muted"></span>
+              <span id="triage-current-group" class="triage-group-pill">未分组</span>
+            </div>
+          </div>
+          <div class="triage-video-actions">
+            <button id="triage-prev" class="button secondary" type="button" title="上一条（← / A）">上一条</button>
+            <button id="triage-skip" class="button secondary" type="button" title="跳过（→ / S）">跳过</button>
+            <button id="triage-favorite" class="icon-button" type="button" aria-label="收藏（F）" title="收藏（F）"><span data-icon="heart"></span></button>
+            <button id="triage-delete" class="icon-button danger-icon" type="button" aria-label="删除视频（Del）" title="删除视频（Del）"><span data-icon="trash"></span></button>
+          </div>
+        </div>
+        <section id="triage-similar-strip" class="triage-similar-strip hidden" aria-label="相似同系列视频">
+          <div class="triage-similar-head">
+            <div><strong id="triage-similar-title">相似同系列视频</strong><span class="muted">按 Shift+1–9 可连带已勾选视频一起归类</span></div>
+            <div class="triage-similar-ops">
+              <button id="triage-similar-select-all" class="text-button" type="button">全选/取消</button>
+              <select id="triage-similar-group" aria-label="相似视频目标分组"></select>
+              <button id="triage-similar-assign" class="button primary" type="button">连带归类</button>
+            </div>
+          </div>
+          <div id="triage-similar-list" class="triage-similar-list"></div>
+        </section>
+      </div>
+      <aside class="triage-right">
+        <div class="triage-panel-block">
+          <div class="triage-block-head"><h3>按键直达分组</h3><span class="muted">1–9 直接归类并下一条</span></div>
+          <div id="triage-groups" class="triage-groups"></div>
+          <form id="triage-new-group-form" class="triage-inline-form">
+            <input id="triage-new-group-name" maxlength="100" placeholder="新建分组名称，回车添加" autocomplete="off">
+            <button class="button secondary" type="submit">新建</button>
+          </form>
+        </div>
+        <div class="triage-panel-block">
+          <div class="triage-block-head"><h3>快捷标签</h3><span class="muted">按 T 聚焦输入</span></div>
+          <div id="triage-tag-chips" class="tag-chips"></div>
+          <div class="triage-inline-form">
+            <input id="triage-tag-input" maxlength="200" placeholder="输入标签（逗号分隔），回车追加" autocomplete="off" spellcheck="false">
+            <button id="triage-tag-add" class="button secondary" type="button">添加</button>
+          </div>
+          <div id="triage-tag-suggestions" class="tag-suggestions"></div>
+        </div>
+      </aside>
+    </div>
+    <div id="triage-rapid-empty" class="triage-empty hidden">
+      <h3 id="triage-empty-title">当前队列已全部处理完毕</h3>
+      <p id="triage-empty-desc" class="muted">可以切换范围，或者前往“相似视频聚类”批量核对。</p>
+      <div class="triage-empty-actions">
+        <button id="triage-empty-reload" class="button primary" type="button">重新加载队列</button>
+        <button id="triage-empty-all" class="button secondary" type="button">查看全部视频</button>
+      </div>
+    </div>
+    <p class="triage-shortcuts muted" aria-hidden="true">1–9 归入分组并下一条 · Shift+1–9 连带相似项一起归类 · 0 设为未分组 · ←/→ 上/下一条 · V 切换四格/单画面 · Space 暂停 · M 静音 · F 收藏 · T 加标签 · Z 撤销 · Del 删除</p>
+  </section>
+  <section id="triage-panel-clusters" class="triage-panel hidden" role="tabpanel" aria-labelledby="triage-tab-clusters">
+    <div class="triage-controls">
+      <label class="triage-control-field"><span>聚类范围</span><select id="triage-cluster-scope"><option value="ungrouped">仅未分组</option><option value="all">全部视频</option></select></label>
+      <label class="triage-control-field"><span>相似度挡位</span><select id="triage-cluster-preset"><option value="strict">严格（近似重复）</option><option value="standard" selected>标准（同系列/同场景）</option><option value="loose">宽松（相近色调）</option></select></label>
+      <span id="triage-scan-status" class="muted">正在检查指纹状态…</span>
+      <div class="triage-scan-actions">
+        <button id="triage-scan-start" class="button primary" type="button">扫描相似指纹</button>
+        <button id="triage-scan-cancel" class="button secondary hidden" type="button">取消扫描</button>
+      </div>
+    </div>
+    <progress id="triage-scan-progress" class="triage-scan-progress hidden" max="100" value="0"></progress>
+    <p id="triage-cluster-message" class="muted" role="status" aria-live="polite"></p>
+    <div id="triage-cluster-list" class="triage-cluster-list"></div>
+  </section>
+</dialog>
+<dialog id="upload-dialog" class="dialog upload-dialog" closedby="any" aria-labelledby="upload-dialog-title"><div class="dialog-header"><div><p class="eyebrow">加入影片库</p><h2 id="upload-dialog-title">批量上传视频</h2></div><button class="icon-button" type="button" data-close commandfor="upload-dialog" command="close" aria-label="关闭上传面板"><span data-icon="close"></span></button></div><label class="field">保存到分组<select id="upload-group"></select></label><label class="field">文件夹导入规则<select id="upload-folder-mode"><option value="first">一级文件夹 → 分组，子目录 → 标签（推荐）</option><option value="leaf">最深层文件夹 → 分组，上层目录 → 标签</option><option value="tagsOnly">全部目录 → 标签（归入上方所选分组）</option><option value="manual">忽略目录结构（全部归入上方所选分组）</option></select><small>仅在选择文件夹或拖入文件夹时生效；单独选文件仍使用上方分组。</small></label><button id="choose-files" class="upload-drop" type="button"><span data-icon="upload"></span><strong>选择多个视频，或将文件/文件夹一起拖到这里</strong><span>按住 Ctrl 多选，Shift 连选 · 支持直接拖入整个文件夹</span></button><button id="choose-folder" type="button" class="button secondary upload-folder-btn"><span data-icon="folder"></span>选择整个文件夹（按目录自动分类）</button><div class="upload-batch"><span id="upload-total" class="muted">可一次选择多个视频，或一起拖入</span><progress id="upload-total-progress" max="100" value="0" aria-label="批量文件传输总进度"></progress></div><div id="upload-list" class="upload-list"></div><div class="upload-actions"><span id="upload-summary" class="muted" role="status" aria-live="polite">等待选择视频</span><div><button id="upload-clear-done" class="text-button" type="button" hidden>清空已完成</button><button id="retry-failed" class="button secondary" type="button" hidden>重试所有失败项</button><button id="upload-triage-btn" class="button secondary" type="button" hidden>去极速分拣</button><button class="button secondary" type="button" data-close commandfor="upload-dialog" command="close">关闭面板</button></div><small class="muted">关闭面板后上传仍会继续；文件传输完成后会生成预览。</small></div></dialog>
+<dialog id="dup-compare-dialog" class="dialog dup-compare-dialog" closedby="any" aria-labelledby="dup-compare-title"><div class="dialog-header"><div><p class="eyebrow">画面重复对比</p><h2 id="dup-compare-title">疑似重复视频对比</h2></div><div class="dup-compare-head-right"><span id="dup-compare-badge" class="dup-compare-badge"></span><button class="icon-button" type="button" data-close commandfor="dup-compare-dialog" command="close" aria-label="关闭对比窗口"><span data-icon="close"></span></button></div></div><div id="dup-compare-tabs" class="dup-compare-tabs" hidden></div><div class="dup-compare-grid"><section class="dup-compare-card is-new"><div class="dup-compare-card-head"><span class="dup-side-tag is-new">刚上传</span><strong id="dup-compare-new-name" class="dup-side-name"></strong></div><div class="dup-compare-stage"><video id="dup-compare-new-video" controls playsinline preload="metadata"></video></div><div id="dup-compare-new-meta" class="dup-side-meta muted"></div></section><section class="dup-compare-card is-old"><div class="dup-compare-card-head"><span class="dup-side-tag is-old">库内已有</span><strong id="dup-compare-old-name" class="dup-side-name"></strong></div><div class="dup-compare-stage"><video id="dup-compare-old-video" controls playsinline preload="metadata"></video></div><div id="dup-compare-old-meta" class="dup-side-meta muted"></div></section></div><div class="dup-compare-sync"><button id="dup-sync-play" class="button secondary" type="button">同步播放</button><button id="dup-sync-restart" class="button secondary" type="button">同时从头播放</button><label class="dup-sync-toggle"><input id="dup-sync-scrub" type="checkbox" checked><span>进度与暂停联动</span></label><button id="dup-sync-mute" class="button secondary" type="button" aria-pressed="true">双轨静音：开</button></div><div class="dialog-footer dup-compare-footer"><button id="dup-compare-keep" class="button secondary" type="button">保留两者</button><button id="dup-compare-del-new" class="button danger" type="button">删除刚上传的</button><button id="dup-compare-del-old" class="button danger" type="button">删除库内旧的</button></div></dialog>
+<dialog id="dedupe-dialog" class="dialog dedupe-dialog" closedby="any" aria-labelledby="dedupe-dialog-title">
+  <div class="dialog-header"><div><p class="eyebrow">内容视觉识别</p><h2 id="dedupe-dialog-title">手动排除重复视频</h2></div><button class="icon-button" type="button" data-close commandfor="dedupe-dialog" command="close" aria-label="关闭内容排重"><span data-icon="close"></span></button></div>
+  <div class="dedupe-controls">
+    <label class="triage-control-field"><span>排重范围</span><select id="dedupe-scope"><option value="all">全部视频（推荐）</option><option value="ungrouped">仅未分组</option></select></label>
+    <label class="triage-control-field"><span>识别严格度</span><select id="dedupe-sensitivity"><option value="high">高置信（几乎一致）</option><option value="standard" selected>标准（重编码/换分辨率，推荐）</option><option value="loose">宽松（含轻微裁剪）</option></select></label>
+    <span id="dedupe-scan-status" class="muted">正在检查内容指纹…</span>
+    <div class="dedupe-scan-actions">
+      <button id="dedupe-scan-start" class="button primary" type="button">开始内容扫描</button>
+      <button id="dedupe-scan-cancel" class="button secondary hidden" type="button">取消扫描</button>
+      <button id="dedupe-refresh" class="button secondary" type="button">重新查找</button>
+    </div>
+  </div>
+  <progress id="dedupe-scan-progress" class="triage-scan-progress hidden" max="100" value="0"></progress>
+  <div class="dedupe-batch-bar">
+    <div class="dedupe-summary-wrap"><span id="dedupe-summary" class="muted" role="status" aria-live="polite">正在查找疑似重复视频…</span><button id="dedupe-reset-dismissed" class="text-button hidden" type="button">恢复已忽略配对</button></div>
+    <div class="dedupe-batch-actions">
+      <button id="dedupe-select-recommended" class="button secondary" type="button" disabled>勾选建议删除项</button>
+      <button id="dedupe-clear-selection" class="button secondary" type="button" disabled>清空勾选</button>
+      <button id="dedupe-delete-selected" class="button danger" type="button" disabled>删除已选 (0)</button>
+    </div>
+  </div>
+  <div id="dedupe-list" class="dedupe-list"></div>
+</dialog>
+<dialog id="dedupe-compare-dialog" class="dialog dup-compare-dialog" closedby="any" aria-labelledby="dedupe-cmp-title">
+  <div class="dialog-header"><div><p class="eyebrow">内容排重对比</p><h2 id="dedupe-cmp-title">并排视频对比</h2></div><div class="dup-compare-head-right"><span id="dedupe-cmp-badge" class="dup-compare-badge"></span><button class="icon-button" type="button" data-close commandfor="dedupe-compare-dialog" command="close" aria-label="关闭对比窗口"><span data-icon="close"></span></button></div></div>
+  <div id="dedupe-cmp-tabs" class="dup-compare-tabs" hidden></div>
+  <div class="dup-compare-grid">
+    <section class="dup-compare-card is-new"><div class="dup-compare-card-head"><span class="dup-side-tag is-new">推荐保留 / 视频 A</span><strong id="dedupe-cmp-left-name" class="dup-side-name"></strong></div><div class="dup-compare-stage"><video id="dedupe-cmp-left-video" controls playsinline preload="metadata"></video></div><div id="dedupe-cmp-left-meta" class="dup-side-meta muted"></div></section>
+    <section class="dup-compare-card is-old"><div class="dup-compare-card-head"><span class="dup-side-tag is-old">对比项 / 视频 B</span><strong id="dedupe-cmp-right-name" class="dup-side-name"></strong></div><div class="dup-compare-stage"><video id="dedupe-cmp-right-video" controls playsinline preload="metadata"></video></div><div id="dedupe-cmp-right-meta" class="dup-side-meta muted"></div></section>
+  </div>
+  <div class="dup-compare-sync"><button id="dedupe-sync-play" class="button secondary" type="button">同步播放</button><button id="dedupe-sync-restart" class="button secondary" type="button">同时从头播放</button><label class="dup-sync-toggle"><input id="dedupe-sync-scrub" type="checkbox" checked><span>进度与暂停联动</span></label><button id="dedupe-sync-mute" class="button secondary" type="button" aria-pressed="true">双轨静音：开</button></div>
+  <div class="dialog-footer dup-compare-footer"><button id="dedupe-cmp-dismiss" class="button secondary" type="button">不是重复（忽略）</button><button id="dedupe-cmp-del-left" class="button danger" type="button">删除左侧</button><button id="dedupe-cmp-del-right" class="button danger" type="button">删除右侧</button></div>
+</dialog>
+<dialog id="edit-dialog" class="dialog" closedby="any" aria-labelledby="edit-dialog-title"><form id="edit-form"><div class="dialog-header"><h2 id="edit-dialog-title">编辑视频</h2><button class="icon-button" type="button" data-close commandfor="edit-dialog" command="close" aria-label="关闭编辑"><span data-icon="close"></span></button></div><label class="field">标题<input id="edit-title" required maxlength="200" enterkeyhint="next" autocomplete="off" autocapitalize="sentences"></label><div class="field"><label for="edit-tags">标签</label><div class="tag-field"><div id="edit-tag-chips" class="tag-chips" role="group" aria-label="已选标签"></div><div class="tag-picker"><input id="edit-tags" list="tag-suggestions" maxlength="2000" placeholder="点选下方候选标签，或自己写一个后按回车" autocomplete="off" enterkeyhint="done" autocapitalize="none" spellcheck="false"><datalist id="tag-suggestions"></datalist><button type="button" id="edit-tag-add" class="tag-add">加入自定义标签</button></div><div id="edit-tag-suggestions" class="tag-suggestions" role="group" aria-label="已用过的标签"></div><p id="edit-tag-hint" class="muted tag-hint" role="status" aria-live="polite"></p></div></div><label class="field">分组<select id="edit-group"></select></label><label class="field">封面图片<input id="edit-cover" type="file" accept="image/png,image/jpeg"><small>可选，PNG / JPEG，最大 8 MB</small></label><section class="cover-selector" aria-label="从视频选择封面"><button id="cover-frame-open" type="button" class="button secondary">从视频选一帧</button><div id="cover-frame-panel" class="cover-frame-panel" hidden><video id="cover-frame-video" controls playsinline muted preload="none" aria-label="选择封面的视频预览"></video><label class="cover-frame-timeline"><span>选取时间</span><input id="cover-frame-time" type="range" min="0" max="0" step="0.01" value="0" disabled aria-label="封面取帧时间"><output id="cover-frame-time-label">0.00 / 0.00 秒</output></label><button id="cover-frame-use" type="button" class="button secondary" disabled>用当前画面作封面</button></div><img id="cover-frame-preview" class="cover-frame-preview" alt="待保存的封面预览" hidden><p id="cover-frame-status" class="muted" role="status" aria-live="polite">选中的画面或图片将在保存修改后成为封面</p></section><div class="dialog-footer"><button type="button" class="button secondary" data-close commandfor="edit-dialog" command="close">取消</button><button class="button primary" type="submit">保存修改</button></div></form></dialog>
+<dialog id="group-dialog" class="dialog compact" closedby="any" aria-labelledby="group-dialog-title"><form id="group-form"><div class="dialog-header"><h2 id="group-dialog-title">创建分组</h2><button class="icon-button" type="button" data-close commandfor="group-dialog" command="close" aria-label="关闭分组设置"><span data-icon="close"></span></button></div><label class="field">分组名称<input id="group-name" required maxlength="100" placeholder="例如：旅行记录" enterkeyhint="done" autocapitalize="sentences"></label><p class="muted">删除分组不会删除视频，视频将移到“未分组”。</p><div class="dialog-footer"><button id="delete-group" type="button" class="button danger hidden">删除分组</button><button class="button primary" type="submit">保存分组</button></div></form></dialog>
+<dialog id="batch-tag-dialog" class="dialog compact" closedby="any" aria-labelledby="batch-tag-dialog-title"><form id="batch-tag-form"><div class="dialog-header"><h2 id="batch-tag-dialog-title">批量添加标签</h2><button class="icon-button" type="button" data-close commandfor="batch-tag-dialog" command="close" aria-label="关闭批量打标签"><span data-icon="close"></span></button></div><p id="batch-tag-summary" class="muted">为已选视频追加标签，不会覆盖已有标签。</p><label class="field">要添加的标签<input id="batch-tag-input" required maxlength="500" placeholder="多个标签可用逗号分隔" autocomplete="off" enterkeyhint="done" autocapitalize="none" spellcheck="false"></label><div id="batch-tag-suggestions" class="tag-suggestions" role="group" aria-label="已有标签快捷选择"></div><div class="dialog-footer"><button type="button" class="button secondary" data-close commandfor="batch-tag-dialog" command="close">取消</button><button class="button primary" type="submit">添加标签</button></div></form></dialog>
+<dialog id="confirm-dialog" class="dialog compact" closedby="any" aria-labelledby="confirm-title"><div class="dialog-header"><h2 id="confirm-title">确认操作</h2></div><p id="confirm-description" class="confirm-description"></p><div class="dialog-footer"><button id="confirm-no" class="button secondary" type="button" commandfor="confirm-dialog" command="close">取消</button><button id="confirm-yes" class="button danger" type="button">确认删除</button></div></dialog>
+<dialog id="help-dialog" class="dialog" closedby="any" aria-labelledby="help-dialog-title"><div class="dialog-header"><h2 id="help-dialog-title">使用与备份</h2><button class="icon-button" type="button" data-close commandfor="help-dialog" command="close" aria-label="关闭帮助"><span data-icon="close"></span></button></div><div class="help-content"><h3>开始观看</h3><p>双击“启动映库”，浏览器会打开影片库。拖入视频或点击上传，原文件仍留在原位置。</p><h3>预览与播放</h3><p>鼠标停在封面上可静音预览，点击进入播放器。无法解码的文件仍会保存；可用格式转换工具转换后重新上传。</p><h3>搜索与整理</h3><p>搜索匹配标题、标签和文件名。分组用于归类，标签可以有多个；对白和画面不参与搜索。</p><h3>备份与恢复</h3><p>先双击“停止映库”，再复制程序文件夹中的整个 data 文件夹。恢复时，在停止状态下恢复整个 data 文件夹，保持数据库、视频、封面及数据库附属文件一起恢复。</p><h3>访问范围</h3><p>只接受本机连接，不连接云端。能使用这台电脑或读取程序文件的人，也可能访问这些文件。</p></div></dialog>
+<dialog id="player-dialog" class="player-dialog" closedby="any" aria-labelledby="player-title"><div class="player-top"><div class="player-top-info"><span class="player-brand">映库</span><span id="player-top-context" class="player-top-context">正在观看</span></div><div class="player-top-actions"><button id="player-sidebar-toggle" class="icon-button" type="button" aria-label="收起同组影片列表" aria-pressed="true" title="切换宽幕 / 同组影片列表（T）"><span data-icon="sidebar"></span></button><button id="player-shortcuts-btn" class="icon-button" type="button" aria-label="键盘快捷键" aria-expanded="false" aria-controls="player-shortcuts-pop" title="快捷键说明（?）"><span data-icon="info"></span></button><button id="player-fullscreen" class="icon-button" type="button" aria-label="全屏播放" title="全屏播放（F）"><span data-icon="expand"></span></button><button class="icon-button" type="button" data-close commandfor="player-dialog" command="close" aria-label="关闭播放器" title="关闭（Esc）"><span data-icon="close"></span></button></div><div id="player-shortcuts-pop" class="player-shortcuts-pop" hidden><div class="player-shortcuts-title">播放快捷键</div><div class="player-shortcuts" aria-hidden="true"><div class="shortcut-row"><kbd>Space / K</kbd><span>播放 / 暂停</span></div><div class="shortcut-row"><kbd>← / →</kbd><span>快退 / 快进 5s（Shift 15s）</span></div><div class="shortcut-row"><kbd>↑ / ↓</kbd><span>调节音量</span></div><div class="shortcut-row"><kbd>M</kbd><span>静音切换</span></div><div class="shortcut-row"><kbd>[ / ]</kbd><span>调节倍速（1 重置）</span></div><div class="shortcut-row"><kbd>P / N</kbd><span>上一条 / 下一条</span></div><div class="shortcut-row"><kbd>L</kbd><span>收藏 / 取消收藏</span></div><div class="shortcut-row"><kbd>T</kbd><span>切换宽幕 / 列表</span></div><div class="shortcut-row"><kbd>F</kbd><span>全屏播放</span></div></div></div></div><div class="player-layout"><div class="player-main"><div class="player-screen"><video id="main-video" controls playsinline preload="metadata"></video><div id="player-error" class="player-error hidden"></div><div id="player-osd" class="player-osd" aria-hidden="true"></div><div id="resume-notice" class="resume-notice hidden"><span></span><button id="restart-video" class="text-button" type="button">从头播放</button></div><div id="player-immersive-bar" class="player-immersive-bar" hidden><span id="player-immersive-title" class="player-immersive-title"></span><div class="player-immersive-actions"><button id="player-immersive-prev" class="icon-button" type="button" aria-label="上一个视频" title="上一个视频（P）" disabled><span data-icon="back"></span></button><button id="player-immersive-next" class="icon-button" type="button" aria-label="下一个视频" title="下一个视频（N）" disabled><span data-icon="next"></span></button><button id="player-immersive-fav" class="icon-button" type="button" aria-label="收藏视频" title="收藏（L）"><span data-icon="heart"></span></button><button id="player-immersive-rate" class="button player-immersive-rate" type="button" aria-label="切换倍速" title="切换倍速（[ / ]）">1×</button><button id="player-immersive-fullscreen" class="icon-button" type="button" aria-label="全屏播放" title="全屏播放（F）"><span data-icon="expand"></span></button><button id="player-immersive-close" class="icon-button" type="button" aria-label="退出播放" title="退出播放（Esc）"><span data-icon="close"></span></button></div></div></div><div class="player-details"><div class="player-dock-row"><div class="player-heading"><h2 id="player-title"></h2><div id="player-meta" class="muted"></div></div><div class="player-actions"><div class="player-pill-group player-nav-group"><button id="player-prev" class="icon-button" type="button" aria-label="上一个视频" title="上一个视频（P）" disabled><span data-icon="back"></span></button><button id="player-next" class="icon-button" type="button" aria-label="下一个视频" title="下一个视频（N）" disabled><span data-icon="next"></span></button></div><div class="player-pill-group player-mode-group"><button id="player-autoplay" class="button secondary player-mode-btn" type="button" aria-pressed="false" title="播放完后自动连播下一条">自动连播</button><button id="player-loop" class="button secondary player-mode-btn" type="button" aria-pressed="false" title="单曲循环">循环</button><label class="player-rate-field" title="播放倍速（滚轮或 [ / ] 调节，1 重置）"><span class="sr-only">倍速</span><select id="playback-rate" aria-label="播放倍速"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div><div class="player-pill-group player-util-group"><button id="player-favorite" class="button secondary" type="button"></button><button id="player-edit" class="icon-button" type="button" aria-label="编辑当前视频" title="编辑视频"><span data-icon="edit"></span></button></div></div></div><div id="player-tags" class="tag-list"></div></div></div><aside class="related-videos"><div class="related-head"><h3>同组影片列表</h3><span id="related-count" class="related-count"></span></div><div id="related-list"></div></aside></div></dialog>
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部" title="回到顶部" hidden><span data-icon="arrowUp"></span></button>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+</body></html>

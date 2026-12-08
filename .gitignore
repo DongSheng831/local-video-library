@@ -1,0 +1,54 @@
+data/
+node_modules/
+*.log
+
+# ffmpeg 二进制（约 320 MB），按需用 scripts/setup-ffmpeg.mjs 重新安装
+tools/ffmpeg/
+# 抠图功能已从仓库彻底移除，避免误提交或推送
+tools/matting/
+src/matting.mjs
+public/image-matting.js
+scripts/matting-batch.mjs
+tests/*matting*.test.mjs
+*批量抠图*.cmd
+tools/tmp/
+tools/*.zip
+
+# 二维码验证用的第三方解码器（仅开发期核对编码器，不参与运行时）
+tools/.verify/
+
+# 体积审计与转码报告：体积可达数 MB，且每次运行都会重新生成
+audit-report.json
+probe-report.json
+probe-samples.json
+transcode-logs/
+
+# 试转产物与编码测试目录（可能含私人视频片段）
+*.pilot
+.pilot-encode/
+
+# 临时渲染出来的二维码图片
+lan-qr.png
+
+# 私人工作记录、AI 分拣/分类工作目录与本机诊断报告，严禁进入版本库
+.workbuddy/
+.acl-reports/
+.dsh-diag/
+_dbcheck/
+_ai/
+tools/face/
+tools/grouping/
+docs/标题分类方案.md
+
+# 压缩包、模型权重与系统残留文件
+*.zip
+*.onnx
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# 推广动画工程与输出成片
+promo-video/

@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>映库 · 图片</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/image-styles.css"><link rel="stylesheet" href="/mobile.css"><script type="module" src="/image-gallery.js"></script></head><body><a class="skip-link" href="#main">跳到图片库</a>
+<header class="gallery-header"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5.5v13l11-6.5z"/></svg></span><span>映库</span><small>YINGKU</small></a><nav aria-label="主导航"><a href="/">视频库</a><a href="/images" aria-current="page">图片库</a></nav><span class="local">本地保存 · 私人图库</span><label class="search-wrap"><svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="search" type="search" maxlength="200" placeholder="搜索标题或文件名" aria-label="搜索图片" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false"><button id="search-clear" class="search-clear" type="button" aria-label="清空搜索" title="清空搜索" hidden>×</button><kbd>Ctrl K</kbd></label><button id="upload-button" class="primary" type="button" commandfor="upload-dialog" command="show-modal">＋ 批量上传图片</button></header>
+<main id="main" class="split-main" tabindex="-1">
+ <div class="split-workspace">
+  <aside id="split-stage" class="split-stage" aria-label="当前人像主舞台" hidden>
+   <div id="split-card-wrap" class="split-card-wrap" role="button" tabindex="0" aria-label="点击查看全屏大图">
+    <span class="split-card-pedestal" aria-hidden="true"></span>
+    <img id="split-stage-img" class="split-card-img" alt="" decoding="async" fetchpriority="high" hidden>
+   </div>
+   <div class="split-stage-bar">
+    <div class="split-stage-nav">
+     <button id="split-prev" class="split-pill-btn" type="button" aria-label="上一张" title="上一张（←）">‹</button>
+     <span id="split-counter" class="split-counter">1 / 0</span>
+     <button id="split-next" class="split-pill-btn" type="button" aria-label="下一张" title="下一张（→）">›</button>
+    </div>
+    <div class="split-stage-actions">
+     <button id="split-fav" class="split-pill-btn" type="button" aria-pressed="false" title="收藏或取消收藏（L / F）">♡ 收藏</button>
+     <button id="split-open-lb" class="split-pill-primary" type="button" title="全屏查看（Enter）">全屏大图</button>
+    </div>
+   </div>
+  </aside>
+  <div id="split-browser" class="split-browser">
+   <section class="gallery-heading apple-bar"><div class="apple-bar-left"><p class="eyebrow" hidden>PORTRAIT SHOWCASE</p><h1 class="apple-title">人像</h1><span id="img-mobile-count" class="img-mobile-count"></span><span id="stats" class="muted apple-stats"></span><span id="load-status" class="load-status muted" role="status" aria-live="polite"></span></div><div id="img-mobile-view-seg" class="img-mobile-view-seg" role="group" aria-label="图片筛选"><button id="img-mob-view-all" type="button" data-img-view="all" aria-pressed="true">全部</button><button id="img-mob-view-fav" type="button" data-img-view="favorites" aria-pressed="false">♥ <span id="img-mob-fav-count">0</span></button></div><button id="img-mobile-more" class="img-mobile-more" type="button" aria-label="更多设置与操作" aria-expanded="false" aria-controls="img-mobile-sheet">⋯</button><div class="filters showcase-bar"><div class="showcase-seg" role="group" aria-label="视图筛选"><button id="img-view-all" type="button" data-img-view="all" aria-pressed="true">全部</button><button id="img-view-fav" type="button" data-img-view="favorites" aria-pressed="false">收藏 <span id="img-fav-count">0</span></button></div><div id="stage-theme-controls" class="showcase-seg" role="group" aria-label="画廊底色"><button type="button" data-stage-theme="spotlight" aria-pressed="true">黑</button><button type="button" data-stage-theme="gray" aria-pressed="false">灰</button><button type="button" data-stage-theme="white" aria-pressed="false">白</button></div><div id="density-controls" class="density-controls showcase-seg" role="group" aria-label="缩略图大小"><button type="button" data-density="compact" aria-pressed="false" title="显示更多图片">小</button><button type="button" data-density="comfortable" aria-pressed="true" title="均衡的图片大小">中</button><button type="button" data-density="large" aria-pressed="false" title="放大缩略图，查看更多细节">大</button></div><button id="img-shuffle" class="showcase-btn" type="button" title="随机打乱顺序">随机</button><select id="sort" aria-label="图片排序"><option value="newest">最新</option><option value="oldest">最早</option><option value="title">标题</option></select></div></section>
+   <section class="grid-section">
+    <div id="thumbnails" class="thumbnails" aria-label="图片缩略图"></div><div id="grid-empty" class="grid-empty" hidden><span class="empty-symbol">▧</span><h2>让照片，留在你身边。</h2><p>批量上传后，点击任意缩略图在左侧大屏细看。</p><button id="empty-upload" class="primary" type="button" commandfor="upload-dialog" command="show-modal">选择图片</button><small>JPEG / PNG / WebP / GIF / AVIF · 能否显示取决于浏览器</small></div><div id="load-sentinel" class="load-sentinel" aria-hidden="true"></div><button id="load-more" class="load-more" type="button" hidden>加载更多</button><p id="list-message" class="muted" role="status"></p>
+   </section>
+  </div>
+ </div>
+</main>
+<div id="lightbox" class="lightbox" data-lb-bg="spotlight" hidden role="dialog" aria-modal="true" aria-label="高清图片预览" tabindex="-1">
+ <header class="lb-toolbar" data-viewer-controls><div class="lb-heading"><strong id="lb-title"></strong><span id="lb-dimensions" class="muted"></span></div><div class="lb-actions"><div class="lb-bg-controls" role="group" aria-label="观看模式"><button id="lb-quick-stack" type="button" aria-pressed="false" title="前后人像立体叠放（V）">舞台叠放</button><button id="lb-quick-focus" type="button" aria-pressed="true" title="专注单人（V）">单人</button></div><div id="lb-bg-controls" class="lb-bg-controls" role="group" aria-label="舞台背景"><button type="button" data-lb-bg="spotlight" aria-pressed="true">深黑</button><button type="button" data-lb-bg="gray" aria-pressed="false">中性灰</button><button type="button" data-lb-bg="white" aria-pressed="false">美术馆白</button><button type="button" data-lb-bg="checker" aria-pressed="false">透明格</button></div><button id="lb-favorite" type="button" aria-pressed="false" title="收藏或取消收藏（L / F）" disabled>♡</button><button id="lb-rotate-right" type="button" aria-label="右转 90 度" title="右转 90°（R）" disabled>↷ 90°</button><button id="lb-filmstrip-toggle" type="button" aria-label="显示或收起缩略图" title="缩略图（T）" aria-expanded="false" aria-controls="lb-filmstrip">缩略图</button><details id="lb-more" class="lb-more"><summary id="lb-more-toggle" aria-label="更多操作" title="缩放、旋转与视图设置">更多</summary><div class="lb-more-menu"><div class="lb-menu-section"><span class="lb-menu-label">缩放</span><div class="lb-menu-row"><button id="lb-fit" type="button" title="适应窗口（0）" disabled>适应</button><button id="lb-actual" type="button" title="100% 原尺寸（1）" disabled>100%</button><span class="lb-group" role="group" aria-label="缩放"><button id="lb-zoom-out" type="button" aria-label="缩小图片" title="缩小（-）" disabled>−</button><span id="lb-zoom-label">适应</span><button id="lb-zoom-in" type="button" aria-label="放大图片" title="放大（+）" disabled>＋</button></span></div></div><div class="lb-menu-section"><span class="lb-menu-label">旋转</span><div class="lb-group lb-rotation-group" role="group" aria-label="旋转"><button id="lb-rotate-left" type="button" aria-label="左转 90 度" title="左转 90°（Shift+R）" disabled>↶</button><span id="lb-rotation-label" class="lb-angle">0°</span><button id="lb-angle-toggle" type="button" aria-label="角度微调" title="角度微调" aria-expanded="false" aria-controls="lb-rotation-panel" disabled>▾</button></div><div id="lb-rotation-panel" class="lb-rotation-panel" hidden><label for="lb-rotation">微调角度</label><input id="lb-rotation" type="range" min="-180" max="180" step="1" value="0" aria-label="旋转角度" disabled><button id="lb-rotate-reset" type="button" disabled>恢复方向</button></div></div><div class="lb-view-modes" role="group" aria-label="观看模式"><span class="lb-mode-label">观看模式</span><button id="lb-mode-focus" type="button" aria-pressed="true">专注单图</button><button id="lb-mode-stack" type="button" aria-pressed="false">左右叠放</button></div><a id="lb-download" class="button disabled" aria-disabled="true">下载原图</a><button id="lb-delete" class="danger" type="button" disabled>删除这张图片</button></div></details><button id="lb-close" class="lb-close" type="button" aria-label="关闭预览" title="关闭（Esc）">×</button></div></header>
+
+ <div class="lb-main">
+  <div id="lb-stage" class="lb-stage"><img id="lb-placeholder" class="lb-placeholder" alt="" aria-hidden="true" fetchpriority="low"><div id="lb-pedestal" class="lb-pedestal" aria-hidden="true" hidden></div><div id="lb-stack" class="lb-stack" hidden></div><div id="lb-host" class="lb-host fit"><div id="lb-layer-a" class="lb-layer"></div><div id="lb-layer-b" class="lb-layer"></div></div></div>
+  <button id="lb-prev" type="button" data-viewer-controls class="lb-nav lb-prev" aria-label="上一张图片" title="上一张（←）" disabled>‹</button>
+  <button id="lb-next" type="button" data-viewer-controls class="lb-nav lb-next" aria-label="下一张图片" title="下一张（→）" disabled>›</button>
+  <span id="lb-counter" data-viewer-controls class="lb-counter muted"></span>
+  <span class="lb-shortcuts" data-viewer-controls aria-hidden="true">← → 切图<span>·</span>+ − 缩放<span>·</span>0 适应 / 1 原尺寸<span>·</span>R 旋转<span>·</span>T 缩略图<span>·</span>V 模式<span>·</span>Esc 关闭</span>
+  <div id="lb-status" class="lb-status" role="status" aria-live="polite"></div>
+  <div id="lb-mobile-bar" class="lb-mobile-bar" data-viewer-controls role="toolbar" aria-label="快捷操作">
+   <button id="lb-mob-fav" type="button" aria-pressed="false" disabled>♡ 收藏</button>
+   <button id="lb-mob-bg" type="button">深黑</button>
+   <button id="lb-mob-stack" type="button" aria-pressed="false">叠放</button>
+   <button id="lb-mob-filmstrip" type="button" aria-expanded="false" aria-controls="lb-filmstrip">缩略图</button>
+  </div>
+ </div>
+ <div id="lb-filmstrip" class="lb-filmstrip" data-viewer-controls hidden aria-label="缩略图预览条"></div>
+</div>
+<nav id="img-mobile-dock" class="img-mobile-dock" aria-label="移动端主导航">
+ <span class="img-dock-pill" aria-hidden="true"></span>
+ <a class="img-dock-item" href="/">视频</a>
+ <button class="img-dock-item active" type="button" data-img-dock-view="all">图片</button>
+ <a class="img-dock-item" href="/?view=favorites">收藏</a>
+ <a class="img-dock-item" href="/?view=recent">最近</a>
+</nav>
+<div id="img-mobile-sheet" class="img-mobile-sheet" hidden role="dialog" aria-modal="true" aria-label="图片库设置与操作">
+ <div id="img-sheet-panel" class="img-sheet-panel">
+  <div class="img-sheet-handle" aria-hidden="true"></div>
+  <div class="img-sheet-section">
+   <span class="img-sheet-label">画廊底色</span>
+   <div id="img-sheet-theme" class="img-sheet-seg" role="group" aria-label="画廊底色">
+    <button type="button" data-mobile-stage-theme="spotlight" aria-pressed="true">深黑</button>
+    <button type="button" data-mobile-stage-theme="gray" aria-pressed="false">柔灰</button>
+    <button type="button" data-mobile-stage-theme="white" aria-pressed="false">纯白</button>
+   </div>
+  </div>
+  <div class="img-sheet-section">
+   <span class="img-sheet-label">网格列数</span>
+   <div id="img-sheet-density" class="img-sheet-seg" role="group" aria-label="网格列数">
+    <button type="button" data-mobile-density="compact" aria-pressed="false">小 4 列</button>
+    <button type="button" data-mobile-density="comfortable" aria-pressed="true">中 3 列</button>
+    <button type="button" data-mobile-density="large" aria-pressed="false">大 2 列</button>
+   </div>
+  </div>
+  <div class="img-sheet-grid">
+   <button id="img-sheet-shuffle" class="img-sheet-tile" type="button"><span>随机打乱</span><small>洗牌</small></button>
+   <button id="img-sheet-upload" class="img-sheet-tile img-sheet-primary" type="button"><span>＋ 上传图片</span></button>
+  </div>
+  <div class="img-sheet-footer">
+   <label class="img-sheet-sort"><span>排序</span><select id="img-sheet-sort" aria-label="图片排序"><option value="newest">最新</option><option value="oldest">最早</option><option value="title">标题</option></select></label>
+  </div>
+ </div>
+</div>
+<input id="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple hidden>
+<dialog id="upload-dialog" closedby="any" aria-labelledby="upload-dialog-title"><div class="dialog-heading"><h2 id="upload-dialog-title">批量上传图片</h2><button id="close-upload" type="button" commandfor="upload-dialog" command="close" aria-label="关闭上传面板">×</button></div><button id="choose-files" class="upload-drop" type="button">选择多张图片，或把图片拖到页面上<small>按住 Ctrl 多选，Shift 连选 · 原图完整保存</small></button><p id="upload-summary" class="muted" role="status">等待选择图片</p><div id="upload-list"></div><button id="retry-failed" type="button" hidden>重试失败项</button><p class="muted">关闭面板后上传继续；关闭页面会中断上传。缩略图失败不影响原图保存。</p></dialog>
+<dialog id="delete-dialog" closedby="any" aria-labelledby="delete-dialog-title"><h2 id="delete-dialog-title">删除这张图片？</h2><p id="delete-title"></p><p class="muted">将删除图片库中的原图和缩略图。最初选取的源文件仍在原位置。</p><div class="dialog-actions"><button id="cancel-delete" type="button" commandfor="delete-dialog" command="close">取消</button><button id="confirm-delete" class="danger" type="button">确认删除</button></div></dialog>
+<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部" title="回到顶部" hidden>↑</button>
+<div id="drop-overlay" hidden>松开鼠标，加入图片库</div><div id="toasts" class="toasts" aria-live="polite"></div>
+</body></html>

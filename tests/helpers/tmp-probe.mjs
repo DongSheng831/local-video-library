@@ -1,0 +1,12 @@
+import {readFileSync} from 'node:fs';
+const src=readFileSync(new URL('../reel-sound.test.mjs',import.meta.url),'utf8');
+const start=src.indexOf('const TAG=');
+const end=src.indexOf('// 视频元素');
+const mod=src.slice(start,end);
+const factory=new Function(mod+'\nreturn {Element};');
+const {Element}=factory();
+const n=new Element('button');
+const originalAdd=n.classList.add;
+n.classList.add=function(...args){console.log('add called with',JSON.stringify(args));return originalAdd.apply(this,args);};
+n.setAttribute('class','reel-close');
+console.log('tokens now:',[...n.classList.tokens],'className:',JSON.stringify(n.className));
